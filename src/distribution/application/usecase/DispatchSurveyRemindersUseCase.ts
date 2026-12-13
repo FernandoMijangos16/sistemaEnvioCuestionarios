@@ -43,9 +43,10 @@ export class DispatchSurveyRemindersUseCase {
               html
             });
             successCount += 1;
-          } catch {
-            // error parcial: no detiene el lote, pero se cuenta
+          } catch (error) {
+            // error parcial: no detiene el lote, pero se cuenta y se registra para poder diagnosticarlo
             failedCount += 1;
+            console.error('Recordatorio no enviado a', participant.email, '-', error instanceof Error ? error.message : error);
           }
         })
       );

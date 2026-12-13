@@ -14,7 +14,8 @@ export class GetPerfiles {
     try {
       const data = await this.repository.getAll();
       return { success: true, data };
-    } catch {
+    } catch (error) {
+      console.error('Error al obtener catálogo de perfiles:', error);
       return { success: false, error: 'No se pudo obtener el catálogo de perfiles' };
     }
   }
