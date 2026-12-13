@@ -53,8 +53,8 @@ export const getFormulariosController = (
         res.status(400).json({ error: { status: '400', title: 'Bad Request', detail: "activo debe ser 'true' o 'false'" }});
         return;
       }
-      const pagina = Math.max(1, Number(page) || 1);
-      const porPagina = Math.min(100, Math.max(1, Number(limit) || 20));
+      const pagina = Math.max(1, Math.floor(Number(page)) || 1); // un decimal llegaba tal cual al LIMIT/OFFSET
+      const porPagina = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 20));
       const resultado = await getAllFormularios.search({
         activo: activo === undefined ? undefined : activo === 'true',
         q: typeof q === 'string' && q.trim() ? q.trim() : undefined,

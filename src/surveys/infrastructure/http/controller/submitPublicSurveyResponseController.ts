@@ -33,7 +33,8 @@ export const submitPublicSurveyResponseController = (submitResponse: SubmitPubli
         res.status(403).json({ error: { status: '403', title: 'Forbidden', detail: 'Acceso revocado' } });
         return;
       }
-      if (error.message.includes('ya respondió')) {
+      // doble clic: las dos peticiones pasan el chequeo y la segunda choca con uk_egresado_encuesta
+      if (error.message.includes('ya respondió') || error.code === 'ER_DUP_ENTRY') {
         res.status(409).json({ error: { status: '409', title: 'Conflict', detail: error.message } });
         return;
       }
