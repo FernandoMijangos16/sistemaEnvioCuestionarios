@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, RequestParamHandler } from 'express';
 import { createGroupController } from '../controller/createGroupController';
 import { getGroupsController } from '../controller/getGroupsController';
 import { getGroupByIdController } from '../controller/getGroupByIdController';
@@ -9,6 +9,12 @@ import { removeMemberFromGroupController } from '../controller/removeMemberFromG
 import { listGroupMembersController } from '../controller/listGroupMembersController';
 
 const router = Router();
+
+// Un id no numérico llegaba como NaN al SQL y respondía 500 con el error de la BD
+const soloEnteros: RequestParamHandler = (_req, res, next, value) =>
+  /^\d+$/.test(value) ? next() : res.status(400).json({ error: 'El id debe ser un número entero' });
+router.param('id', soloEnteros);
+router.param('idEgresado', soloEnteros);
 
 // CRUD grupos
 router.post('/', createGroupController);

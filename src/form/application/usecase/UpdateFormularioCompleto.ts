@@ -28,6 +28,9 @@ export class UpdateFormularioCompleto {
     }
     const titulo = data.titulo.trim();
 
+    if (data.descripcion != null && typeof data.descripcion !== 'string') {
+      throw new Error('La descripción debe ser texto');
+    }
     if (data.descripcion && data.descripcion.length > 500) {
       throw new Error('La descripción no puede exceder los 500 caracteres');
     }

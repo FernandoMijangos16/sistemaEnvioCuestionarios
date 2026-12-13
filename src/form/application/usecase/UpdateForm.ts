@@ -16,6 +16,9 @@ export class UpdateFormulario {
     }
 
     if (data.descripcion !== undefined && data.descripcion !== null) {
+      if (typeof data.descripcion !== 'string') {
+        throw new Error('La descripción debe ser texto');
+      }
       if (data.descripcion.length > 500) {
         throw new Error('La descripción no puede exceder los 500 caracteres');
       }

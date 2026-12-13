@@ -20,6 +20,10 @@ export const deleteFormularioController = (deleteFormulario: DeleteFormulario) =
       res.status(409).json({ error: { status: '409', title: 'Conflict', detail: err.message } });
       return;
     }
+    if (err.message.includes('no existe')) {
+      res.status(404).json({ error: { status: '404', title: 'Not Found', detail: err.message } });
+      return;
+    }
     handleDeleteError(err, req, res, next);
   }
 };
