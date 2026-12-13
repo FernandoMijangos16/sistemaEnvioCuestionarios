@@ -75,7 +75,8 @@ export const errorHandler = (err: Error, _req: Request, res: Response, _next: Ne
   const status = Number((err as any).status);
   if (status >= 400 && status < 500) {
     res.status(status).json({
-      error: { status: String(status), title: 'Bad Request', detail: 'El cuerpo de la petición no es JSON válido o es demasiado grande' }
+      // los errores de body-parser traen type; los nuestros traen un mensaje pensado para el usuario
+      error: { status: String(status), title: status === 404 ? 'Not Found' : 'Bad Request', detail: (err as any).type ? 'El cuerpo de la petición no es JSON válido o es demasiado grande' : err.message }
     });
     return;
   }

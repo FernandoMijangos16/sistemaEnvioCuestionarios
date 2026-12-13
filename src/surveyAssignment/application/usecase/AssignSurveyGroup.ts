@@ -12,6 +12,15 @@ export class AssignSurveyGroup {
     idGroup: number,
     modo: ModoAsignacion = 'sumar'
   ): Promise<ResultadoAsignacion> {
+    // Validar antes de tocar nada: "reemplazar" con un grupo vacío o inexistente dejaba la encuesta sin participantes
+    if (!Number.isInteger(idGroup) || idGroup <= 0) {
+      throw Object.assign(new Error('id_group debe ser un número entero'), { status: 400 });
+    }
+    const [miembros]: [any[], any] = await MysqlConnection.query('SELECT 1 FROM grupo_miembro WHERE id_grupo = ? LIMIT 1', [idGroup]);
+    if (!miembros.length) {
+      throw Object.assign(new Error('El grupo no existe o no tiene miembros'), { status: 404 });
+    }
+
     if (modo !== 'reemplazar') {
       return this.asignarGrupo(MysqlConnection, idEncuesta, idGroup, 0);
     }
