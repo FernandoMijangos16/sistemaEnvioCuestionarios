@@ -10,6 +10,9 @@ export class CreateFormulario {
       throw new Error('El campo titulo es obligatorio y no puede estar vacío');
     }
     const titulo = data.titulo.trim();
+    if (titulo.length > 150) {
+      throw Object.assign(new Error('El título no puede exceder los 150 caracteres'), { status: 400 });
+    }
 
     if (data.descripcion != null && typeof data.descripcion !== 'string') {
       throw new Error('La descripción debe ser texto');

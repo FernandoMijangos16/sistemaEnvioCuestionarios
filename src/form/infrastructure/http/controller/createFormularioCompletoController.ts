@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import { CreateFormularioCompleto } from '../../../application/usecase/CreateFormularioCompleto';
-import { handlePostError } from '../../../../core/middleware/errorHandler';
 
 /**
  * Fix B1: POST /api/formulario/completo
@@ -63,7 +62,8 @@ export const createFormularioCompletoController = (
     ) {
       res.status(400).json({ error: { status: '400', title: 'Bad Request', detail: error.message } });
     } else {
-      handlePostError(error, req, res, next);
+      // lo que no es validación (BD caída, deadlock) no es culpa del cliente: 500, no 400
+      next(error);
     }
   }
 };
