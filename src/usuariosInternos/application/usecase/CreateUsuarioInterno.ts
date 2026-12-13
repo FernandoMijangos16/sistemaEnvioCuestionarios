@@ -18,14 +18,19 @@ export class CreateUsuarioInterno {
   ): Promise<CreateUsuarioInternoResult> {
     try {
       const roles = await this.repository.getRoles();
-      const rolDestino = roles.find((r) => r.id_rol === Number(input.id_rol));
-      if (rolDestino && !puedeAdministrarRol(actorRol, rolDestino.nombre)) {
+      // Un id_rol que no es entero (p. ej. un objeto) se saltaba la política y mysql2 lo convertía en SQL
+      const idRol = Number(input.id_rol);
+      const rolDestino = Number.isInteger(idRol) ? roles.find((r) => r.id_rol === idRol) : undefined;
+      if (!rolDestino) {
+        return { success: false, error: 'id_rol inválido' };
+      }
+      if (!puedeAdministrarRol(actorRol, rolDestino.nombre)) {
         return { success: false, error: MENSAJE_SIN_PERMISO, forbidden: true };
       }
 
       this.validatePassword(input.password);
 
-      const { id_usuario } = await this.repository.createUser(input);
+      const { id_usuario } = await this.repository.createUser({ ...input, id_rol: idRol });
 
       const user = await this.repository.getUserById(id_usuario);
 
