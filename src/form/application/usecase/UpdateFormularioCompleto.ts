@@ -23,6 +23,12 @@ export class UpdateFormularioCompleto {
       throw new Error('El formulario no existe');
     }
 
+    // Reemplazar las preguntas cambia sus ids y respuesta.respuestas_json está indexado por ellos:
+    // editar un formulario ya respondido dejaría huérfanas todas sus respuestas.
+    if (await this.repo.formHasRespuesta(id)) {
+      throw new Error('Ya existen respuestas para este formulario; editarlo las perdería. Crea uno nuevo e importa sus preguntas');
+    }
+
     if (!data.titulo || typeof data.titulo !== 'string' || data.titulo.trim() === '') {
       throw new Error('El campo titulo es obligatorio y no puede estar vacío');
     }
