@@ -108,6 +108,7 @@ async function startServer() {
     app.use('/api/profiles', perfilesRouter);
     app.use('/api/grupos', permitir({ lectura: TODOS_INTERNOS })); // importar miembros a un grupo
     app.get('/api/egresados', permitir({ lectura: TODOS_INTERNOS })); // listado de egresados
+    app.get('/api/egresados/por-cohorte', permitir({ lectura: TODOS_INTERNOS })); // filtro por cohorte de ingreso y/o egreso
     app.use('/api', importarMiembrosRoutes);
     app.use('/api', suscripcionRoutes);
 
