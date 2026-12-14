@@ -162,7 +162,7 @@ export class EgresadoRepositoryMySQL extends BaseEgresadoRepository {
     if (egresados.length === 0) return 0;
     
     const valuesPlaceholders = egresados.map(() => 
-      '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).join(', ');
     
     const values = egresados.flatMap(egresado => [
@@ -175,6 +175,7 @@ export class EgresadoRepositoryMySQL extends BaseEgresadoRepository {
       egresado.imagen_egresado,
       egresado.fecha_nacimiento,
       egresado.is_active,
+      egresado.id_estado,
       egresado.id_programa_educativo,
       egresado.id_periodo
     ]);
@@ -184,7 +185,7 @@ export class EgresadoRepositoryMySQL extends BaseEgresadoRepository {
         `INSERT INTO egresado (
           nombre, primer_apellido, segundo_apellido, matricula, 
           curp, email, imagen_egresado, fecha_nacimiento, 
-          is_active, id_programa_educativo, id_periodo
+          is_active, id_estado, id_programa_educativo, id_periodo
         ) VALUES ${valuesPlaceholders}`,
         values
       );
