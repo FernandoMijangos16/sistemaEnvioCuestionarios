@@ -25,7 +25,8 @@ export class GetPeriodosIngreso {
 
     const prefijos = await this.repositorio.listarPorPrograma(Number(texto));
     return prefijos
-      .filter((p) => /^\d{3}$/.test(p))
+      // Año (2 dígitos) + cuatrimestre 1-3; descarta matrículas mal capturadas como 238.
+      .filter((p) => /^\d{2}[123]$/.test(p))
       .sort((a, b) => Number(b) - Number(a))
       .map((p) => ({ value: Number(p), label: p }));
   }
