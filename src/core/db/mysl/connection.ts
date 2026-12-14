@@ -12,16 +12,14 @@ export const MysqlConnection = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
-    ssl: {
-        rejectUnauthorized: true
-    }
+    ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true }
 })
 
 export async function testConnection() {
     try {
         await MysqlConnection.query('SELECT 1');
         console.log('conxion establecida a la base de datos');
-    }catch (error) {
+    } catch (error) {
         console.error(error);
         process.exit(1);
     }

@@ -43,6 +43,7 @@ import { permitir, SOLO_ADMIN, ADMIN_Y_VINCULACION, TODOS_INTERNOS } from './src
 
 
 const app = express();
+app.set('trust proxy', 1);
 const port = process.env.PORT || 3000;
 
 async function startServer() {
