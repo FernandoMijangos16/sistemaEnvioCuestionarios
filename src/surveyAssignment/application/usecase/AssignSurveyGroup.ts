@@ -12,6 +12,10 @@ export class AssignSurveyGroup {
     idGroup: number,
     modo: ModoAsignacion = 'sumar'
   ): Promise<ResultadoAsignacion> {
+    if (!Number.isInteger(idGroup) || idGroup <= 0) {
+      throw Object.assign(new Error('id_group debe ser un número entero'), { status: 400 });
+    }
+
     if (modo !== 'reemplazar') {
       return this.asignarGrupo(MysqlConnection, idEncuesta, idGroup, 0);
     }
@@ -42,7 +46,8 @@ export class AssignSurveyGroup {
     // Obtener todos los egresados del grupo
     const [rows]: [any[], any] = await db.query('SELECT id_egresado FROM grupo_miembro WHERE id_grupo = ?', [idGroup]);
     const egresados = rows.map((r: any) => r.id_egresado);
-    if (!egresados.length) return { created: 0, reactivated: 0, skipped: 0, removed };
+    // Grupo vacío o inexistente: en "reemplazar" esto hace rollback (antes dejaba la encuesta sin participantes)
+    if (!egresados.length) throw Object.assign(new Error('El grupo no existe o no tiene miembros'), { status: 404 });
 
     const result = await this.assignmentRepo.assignToGraduates(idEncuesta, egresados, { porGrupo: true, idGrupo: idGroup, conexion: db });
     return { ...result, removed };

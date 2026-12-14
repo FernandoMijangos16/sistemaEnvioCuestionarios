@@ -25,10 +25,15 @@ export class UpdateUsuarioInterno {
 
       if (input.id_rol !== undefined) {
         const roles = await this.repository.getRoles();
-        const rolNuevo = roles.find((r) => r.id_rol === Number(input.id_rol));
-        if (rolNuevo && !puedeAdministrarRol(actorRol, rolNuevo.nombre)) {
+        const idRol = Number(input.id_rol);
+        const rolNuevo = Number.isInteger(idRol) ? roles.find((r) => r.id_rol === idRol) : undefined;
+        if (!rolNuevo) {
+          return { success: false, error: 'id_rol inválido' };
+        }
+        if (!puedeAdministrarRol(actorRol, rolNuevo.nombre)) {
           return { success: false, error: MENSAJE_SIN_PERMISO, forbidden: true };
         }
+        input = { ...input, id_rol: idRol };
       }
 
       const updated = await this.repository.updateUser(id_usuario, input);

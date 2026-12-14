@@ -70,7 +70,17 @@ export const handleDeleteError = (err: Error, _req: Request, res: Response, _nex
  */
 export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction): void => {
   console.error('Error:', err.message);
-  
+
+  // body-parser marca sus errores (JSON mal formado, body muy grande) con un status 4xx: es culpa del cliente, no 500
+  const status = Number((err as any).status);
+  if (status >= 400 && status < 500) {
+    res.status(status).json({
+      // los errores de body-parser traen type; los nuestros traen un mensaje pensado para el usuario
+      error: { status: String(status), title: status === 404 ? 'Not Found' : 'Bad Request', detail: (err as any).type ? 'El cuerpo de la petición no es JSON válido o es demasiado grande' : err.message }
+    });
+    return;
+  }
+
   res.status(500).json({
     error: {
       status: '500',

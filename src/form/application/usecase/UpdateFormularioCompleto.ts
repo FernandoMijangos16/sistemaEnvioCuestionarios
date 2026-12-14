@@ -23,11 +23,23 @@ export class UpdateFormularioCompleto {
       throw new Error('El formulario no existe');
     }
 
+    // Reemplazar las preguntas cambia sus ids y respuesta.respuestas_json está indexado por ellos:
+    // editar un formulario ya respondido dejaría huérfanas todas sus respuestas.
+    if (await this.repo.formHasRespuesta(id)) {
+      throw new Error('Ya existen respuestas para este formulario; editarlo las perdería. Crea uno nuevo e importa sus preguntas');
+    }
+
     if (!data.titulo || typeof data.titulo !== 'string' || data.titulo.trim() === '') {
       throw new Error('El campo titulo es obligatorio y no puede estar vacío');
     }
     const titulo = data.titulo.trim();
+    if (titulo.length > 150) {
+      throw Object.assign(new Error('El título no puede exceder los 150 caracteres'), { status: 400 });
+    }
 
+    if (data.descripcion != null && typeof data.descripcion !== 'string') {
+      throw new Error('La descripción debe ser texto');
+    }
     if (data.descripcion && data.descripcion.length > 500) {
       throw new Error('La descripción no puede exceder los 500 caracteres');
     }
@@ -58,8 +70,11 @@ export class UpdateFormularioCompleto {
     const preguntas = data.preguntas.map((pregunta, index) => {
       const posicion = index + 1;
 
-      if (!pregunta.texto_pregunta || pregunta.texto_pregunta.trim() === '') {
+      if (!pregunta || typeof pregunta.texto_pregunta !== 'string' || pregunta.texto_pregunta.trim() === '') {
         throw new Error(`La pregunta ${posicion} no tiene texto`);
+      }
+      if (pregunta.texto_pregunta.trim().length > 255) {
+        throw Object.assign(new Error(`La pregunta ${posicion} excede los 255 caracteres`), { status: 400 });
       }
 
       const idTipo = Number(pregunta.id_tipo_pregunta);
@@ -67,12 +82,16 @@ export class UpdateFormularioCompleto {
         throw new Error(`La pregunta ${posicion} tiene un tipo de pregunta inválido`);
       }
 
-      const opcionesValidas = (pregunta.opciones || [])
-        .filter((o) => o.texto_opcion && o.texto_opcion.trim() !== '')
+      const opcionesValidas = (Array.isArray(pregunta.opciones) ? pregunta.opciones : [])
+        .filter((o) => o && typeof o.texto_opcion === 'string' && o.texto_opcion.trim() !== '')
         .map((o) => ({
           texto_opcion: o.texto_opcion.trim(),
           etiqueta: o.etiqueta ?? null,
         }));
+
+      if (opcionesValidas.some((o) => o.texto_opcion.length > 255)) {
+        throw Object.assign(new Error(`La pregunta ${posicion} tiene una opción de más de 255 caracteres`), { status: 400 });
+      }
 
       if (requiereOpciones(nombrePorTipo.get(idTipo)!) && opcionesValidas.length < 2) {
         throw new Error(

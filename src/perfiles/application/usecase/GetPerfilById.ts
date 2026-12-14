@@ -18,7 +18,8 @@ export class GetPerfilById {
         return { success: false, notFound: true, error: 'Perfil no encontrado' };
       }
       return { success: true, data };
-    } catch {
+    } catch (error) {
+      console.error('Error al obtener perfil:', error);
       return { success: false, error: 'No se pudo obtener el perfil' };
     }
   }

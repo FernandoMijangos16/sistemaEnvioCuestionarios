@@ -33,8 +33,11 @@ export const submitPublicSurveyResponseController = (submitResponse: SubmitPubli
         res.status(403).json({ error: { status: '403', title: 'Forbidden', detail: 'Acceso revocado' } });
         return;
       }
-      if (error.message.includes('ya respondió')) {
-        res.status(409).json({ error: { status: '409', title: 'Conflict', detail: error.message } });
+      // doble clic: las dos peticiones pasan el chequeo y la segunda choca con uk_egresado_encuesta
+      if (error.message.includes('ya respondió') || error.code === 'ER_DUP_ENTRY') {
+        // endpoint público: no exponer el texto de MariaDB (ids e índice)
+        const detail = error.code === 'ER_DUP_ENTRY' ? 'Ya respondiste esta encuesta' : error.message;
+        res.status(409).json({ error: { status: '409', title: 'Conflict', detail } });
         return;
       }
       next(error);
