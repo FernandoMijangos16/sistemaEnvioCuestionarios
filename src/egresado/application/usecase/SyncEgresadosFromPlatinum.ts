@@ -79,7 +79,9 @@ export class SyncEgresadosFromPlatinum {
         console.log(`Lote ${i + 1}: ${batchResult.insertados} insertados, ${batchResult.ignorados} existentes`);
       }
 
-      if (result.resumen.errores > 0 && result.resumen.nuevos_insertados === 0) {
+      // Fallido solo si hubo errores y nada salio bien; si todo ya existia no es un fallo.
+      const algoBien = result.resumen.nuevos_insertados + result.resumen.existentes_ignorados > 0;
+      if (result.resumen.errores > 0 && !algoBien) {
         result.status = 'fallido';
       } else if (result.resumen.errores > 0) {
         result.status = 'parcial';
@@ -98,9 +100,8 @@ export class SyncEgresadosFromPlatinum {
     } catch (error) {
       const err = error as Error;
       console.error('Error en sincronización:', err.message);
-      result.status = 'fallido';
-      result.errores?.push(`Error general: ${err.message}`);
-      return result;
+      // Sin datos de Platinum no hay nada que reportar: el controlador responde 502.
+      throw err;
     }
   }
 

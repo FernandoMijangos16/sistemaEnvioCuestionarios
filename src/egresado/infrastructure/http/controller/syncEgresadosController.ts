@@ -39,7 +39,9 @@ export const syncEgresadosController = (syncEgresados: SyncEgresadosFromPlatinum
       },
       meta: {
         programas_nuevos: result.resumen.programas_nuevos,
-        errores: result.resumen.errores
+        // Lista de errores (como en actualizar-periodos), limitada para no inflar la respuesta
+        errores: (result.errores ?? []).slice(0, 50),
+        total_errores: result.resumen.errores
       }
     });
 

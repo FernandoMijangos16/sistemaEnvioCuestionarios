@@ -86,9 +86,8 @@ export class ActualizarPeriodosEgresados {
     } catch (error) {
       const err = error as Error;
       console.error('❌ Error en actualización de periodos:', err.message);
-      result.status = 'fallido';
-      result.errores?.push(`Error general: ${err.message}`);
-      return result;
+      // Sin datos de Platinum no hay nada que reportar: el controlador responde 502.
+      throw err;
     }
   }
 

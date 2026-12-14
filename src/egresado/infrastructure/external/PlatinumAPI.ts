@@ -61,7 +61,9 @@ export class PlatinumAPI {
 
       let errorMessage = 'Error al obtener periodos';
       if (axios.isAxiosError(err)) {
-        errorMessage += `: ${err.response?.status} - ${err.response?.statusText}`;
+        errorMessage += err.response
+          ? `: ${err.response.status} - ${err.response.statusText}`
+          : `: sin respuesta de Platinum (${err.code ?? err.message})`;
       } else {
         errorMessage += `: ${err.message}`;
       }
@@ -80,7 +82,9 @@ export class PlatinumAPI {
 
       let errorMessage = 'Error al obtener carreras';
       if (axios.isAxiosError(err)) {
-        errorMessage += `: ${err.response?.status} - ${err.response?.statusText}`;
+        errorMessage += err.response
+          ? `: ${err.response.status} - ${err.response.statusText}`
+          : `: sin respuesta de Platinum (${err.code ?? err.message})`;
       } else {
         errorMessage += `: ${err.message}`;
       }
@@ -99,7 +103,9 @@ export class PlatinumAPI {
 
       let errorMessage = 'Error al obtener alumnos';
       if (axios.isAxiosError(err)) {
-        errorMessage += `: ${err.response?.status} - ${err.response?.statusText}`;
+        errorMessage += err.response
+          ? `: ${err.response.status} - ${err.response.statusText}`
+          : `: sin respuesta de Platinum (${err.code ?? err.message})`;
       } else {
         errorMessage += `: ${err.message}`;
       }
