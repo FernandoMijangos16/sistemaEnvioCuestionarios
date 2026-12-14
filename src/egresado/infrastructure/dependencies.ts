@@ -10,6 +10,8 @@ import { PeriodoRepositoryMySQL } from './database/mysql/PeriodoRepositoryMYSQL'
 import { ProgramaEducativoRepositoryMySQL } from './database/mysql/ProgramaEducativoRepositoryMYSQL';
 import { GetProgramasEducativos } from '../application/usecase/GetProgramasEducativos';
 import { GetCohortesDisponibles } from '../application/usecase/GetCohortesDisponibles';
+import { GetPeriodosIngreso } from '../application/usecase/GetPeriodosIngreso';
+import { PeriodosIngresoRepositoryMySQL } from './database/mysql/PeriodosIngresoRepositoryMySQL';
 import { GetEgresadoWithAchievements } from '../application/usecase/GetEgresadoWithAchievements';
 import { GetAllEgresadosWithAchievements } from '../application/usecase/GetAllEgresadosWithAchievements';
 import { fileDependencies } from '../../files/infrastructure/dependencies';
@@ -38,6 +40,7 @@ export const dependencies = {
   ),
   getProgramasEducativos: new GetProgramasEducativos(programaRepo),
   getCohortesDisponibles: new GetCohortesDisponibles(periodoRepo),
+  getPeriodosIngreso: new GetPeriodosIngreso(new PeriodosIngresoRepositoryMySQL()),
   egresadoRepository: egresadoRepo,
   periodoRepository: periodoRepo,
   programaEducativoRepository: programaRepo,

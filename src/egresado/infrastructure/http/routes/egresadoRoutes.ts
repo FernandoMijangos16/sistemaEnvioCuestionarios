@@ -13,6 +13,7 @@ import { getEgresadoSinopsisController } from '../controller/getEgresadoSinopsis
 import { requestLogger } from '../../../../core/middleware/requestLogger';
 import { getProgramasEducativosController } from '../controller/getProgramasEducativosController';
 import { getCohortesDisponiblesController } from '../controller/getCohortesDisponiblesController';
+import { getPeriodosIngresoController } from '../controller/getPeriodosIngresoController';
 import { getEgresadoWithAchievementsController } from '../controller/getEgresadoWithAchievementsController';
 import { getAllEgresadosWithAchievementsController } from '../controller/getAllEgresadosWithAchievementsController';
 import { multerConfig } from '../../../../config/multer';
@@ -694,6 +695,27 @@ router.get('/programas-educativos', getProgramasEducativosController(dependencie
  *                         example: MAYO-AGOSTO 2026
  */
 router.get('/cohortes', getCohortesDisponiblesController(dependencies.getCohortesDisponibles));
+
+/**
+ * @openapi
+ * /api/egresado/periodos-ingreso:
+ *   get:
+ *     tags:
+ *       - Egresados
+ *     summary: Periodos de ingreso disponibles de un programa
+ *     description: Lista los 3 primeros dígitos distintos de las matrículas de los egresados del programa (cohorte de ingreso), del más reciente al más antiguo.
+ *     parameters:
+ *       - { in: query, name: id_programa_educativo, required: true, schema: { type: integer, example: 3 } }
+ *     responses:
+ *       200: { description: 'data: [{ value: 213, label: "213" }]' }
+ *       400: { description: Falta o es inválido id_programa_educativo }
+ */
+router.get(
+  '/periodos-ingreso',
+  requireAuth,
+  requireRoles(['admin', 'director_vinculacion', 'director_programa_educativo']),
+  getPeriodosIngresoController(dependencies.getPeriodosIngreso)
+);
 
 /**
  * @openapi
