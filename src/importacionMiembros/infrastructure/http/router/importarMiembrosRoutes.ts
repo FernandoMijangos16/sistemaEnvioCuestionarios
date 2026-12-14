@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { importarMiembrosController } from '../controller/importarMiembrosController';
 import { buscarEgresadosController } from '../controller/buscarEgresadosController';
+import { buscarEgresadosPorCohorteController } from '../controller/buscarEgresadosPorCohorteController';
 import { dependencies } from '../../dependencies';
 
 const router = Router();
@@ -176,4 +177,23 @@ router.post('/grupos/:id/miembros/importar', importarMiembrosController(dependen
  *                       type: integer
  */
 router.get('/egresados', buscarEgresadosController(dependencies.buscarEgresadosPorFiltro));
+
+/**
+ * @openapi
+ * /api/egresados/por-cohorte:
+ *   get:
+ *     summary: Egresados de un programa por cohorte de ingreso y/o de egreso
+ *     description: La cohorte de ingreso son los 3 primeros dígitos de la matrícula; la de egreso es periodo_graduado.cohorte. Se necesita al menos una.
+ *     tags: [Importación de miembros]
+ *     parameters:
+ *       - { in: query, name: id_programa_educativo, required: true, schema: { type: integer } }
+ *       - { in: query, name: cohorte_ingreso, schema: { type: string, example: '213' } }
+ *       - { in: query, name: cohorte_egreso, schema: { type: string, example: '243' } }
+ *       - { in: query, name: page, schema: { type: integer, default: 1 } }
+ *       - { in: query, name: limit, schema: { type: integer, default: 20, maximum: 100 } }
+ *     responses:
+ *       200: { description: Lista paginada (data + meta) }
+ *       400: { description: Parámetros inválidos }
+ */
+router.get('/egresados/por-cohorte', buscarEgresadosPorCohorteController(dependencies.buscarEgresadosPorCohorte));
 export default router;
